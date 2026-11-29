@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Addon;
+use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Http\Request;
+
+class CatalogController extends Controller
+{
+    // Halaman beranda = katalog menu (hanya produk aktif)
+    public function index(Request $request)
+    {
+        $query = Product::with('category')
+            ->where('is_active', true)
+            ->orderBy('name');
+
+        if ($request->filled('kategori')) {
+            $query->where('category_id', $request->kategori);
+        }
+
+        if ($request->filled('q')) {
+            $query->where('name', 'like', '%' . $request->q . '%');
+        }
+
+        $products   = $query->paginate(12)->withQueryString();
+        $categories = Category::orderBy('name')->get();
+
+        return view('home', compact('products', 'categories'));
+    }
+
+    // Detail produk
+    public function show(Product $product)
+    {
+        // Produk nonaktif tidak boleh dilihat pelanggan (yang di-soft-delete otomatis 404)
+        abort_unless($product->is_active, 404);
+
+        $product->load('category');
+        $addons = Addon::where('is_active', true)->orderBy('name')->get();
+
+        return view('catalog.show', compact('product', 'addons'));
+    }
+}
