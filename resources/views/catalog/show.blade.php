@@ -38,25 +38,63 @@
                     </li>
                 </ul>
 
-                <h6 class="fw-semibold">Add-on tersedia</h6>
-                @if ($addons->isEmpty())
-                    <p class="text-muted small">Belum ada add-on.</p>
-                @else
-                    <ul class="list-group mb-4">
-                        @foreach ($addons as $a)
-                            <li class="list-group-item d-flex justify-content-between">
-                                <span>{{ $a->name }}</span>
-                                <span class="text-muted">+Rp{{ number_format($a->price, 0, ',', '.') }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-
-                @if ($product->stock > 0)
-                    {{-- Tombol ini diaktifkan di FR-08 (keranjang) --}}
-                    <button class="btn btn-dev w-100" disabled>Tambah ke keranjang (segera hadir)</button>
-                @else
+                @if ($product->stock < 1)
                     <button class="btn btn-secondary w-100" disabled>Stok habis, tidak bisa dipesan</button>
+                @elseif (! auth()->check())
+                    <a href="{{ route('login') }}" class="btn btn-dev w-100">Masuk untuk memesan</a>
+                @elseif (! auth()->user()->hasRole('pelanggan'))
+                    <div class="alert alert-secondary mb-0 small">Pemesanan online hanya untuk akun pelanggan.</div>
+                @else
+                    <form method="POST" action="{{ route('cart.store', $product) }}" id="form-keranjang">
+                        @csrf
+                        <h6 class="fw-semibold">Tambahan (opsional)</h6>
+                        @forelse ($addons as $a)
+                            <div class="form-check">
+                                <input class="form-check-input addon" type="checkbox" name="addons[]" value="{{ $a->id }}"
+                                       id="addon{{ $a->id }}" data-price="{{ $a->price }}"
+                                       @checked(in_array($a->id, old('addons', [])))>
+                                <label class="form-check-label d-flex justify-content-between" for="addon{{ $a->id }}">
+                                    <span>{{ $a->name }}</span>
+                                    <span class="text-muted ms-3">+Rp{{ number_format($a->price, 0, ',', '.') }}</span>
+                                </label>
+                            </div>
+                        @empty
+                            <p class="text-muted small">Belum ada add-on.</p>
+                        @endforelse
+                        @error('addons.*') <div class="text-danger small">{{ $message }}</div> @enderror
+
+                        <div class="row g-2 align-items-end mt-3">
+                            <div class="col-4">
+                                <label class="form-label" for="qty">Jumlah</label>
+                                <input type="number" id="qty" name="qty" min="1" max="{{ min(20, $product->stock) }}"
+                                       value="{{ old('qty', 1) }}" class="form-control @error('qty') is-invalid @enderror" required>
+                            </div>
+                            <div class="col-8 text-end">
+                                <small class="text-muted d-block">Total</small>
+                                <span class="fs-4 fw-bold" id="total-harga">Rp{{ number_format($product->price, 0, ',', '.') }}</span>
+                            </div>
+                        </div>
+                        @error('qty') <div class="text-danger small">{{ $message }}</div> @enderror
+
+                        <button class="btn btn-dev w-100 mt-3">Tambah ke Keranjang</button>
+                    </form>
+
+                    <script>
+                        // Hitung total otomatis: (harga menu + add-on) x jumlah
+                        (function () {
+                            const form = document.getElementById('form-keranjang');
+                            const harga = {{ $product->price }};
+                            const hitung = () => {
+                                let satuan = harga;
+                                form.querySelectorAll('.addon:checked').forEach(a => satuan += Number(a.dataset.price));
+                                const qty = Math.max(1, Number(form.qty.value) || 1);
+                                document.getElementById('total-harga').textContent =
+                                    'Rp' + (satuan * qty).toLocaleString('id-ID');
+                            };
+                            form.addEventListener('input', hitung);
+                            hitung();
+                        })();
+                    </script>
                 @endif
             </div>
         </div>

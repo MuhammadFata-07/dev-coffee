@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,15 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Keranjang pelanggan (FR-08), disimpan di session
+Route::middleware(['auth', 'role:pelanggan'])->group(function () {
+    Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/keranjang/{product}', [CartController::class, 'store'])->name('cart.store');
+    Route::patch('/keranjang/{key}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/keranjang/{key}', [CartController::class, 'destroy'])->name('cart.destroy');
+    Route::delete('/keranjang', [CartController::class, 'clear'])->name('cart.clear');
+});
 
 // Panel kasir (admin juga boleh, lihat hasRole di model User)
 Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->group(function () {
