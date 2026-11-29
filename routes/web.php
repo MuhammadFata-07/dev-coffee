@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
 // Katalog untuk pelanggan (boleh dilihat tanpa login)
@@ -30,6 +32,11 @@ Route::middleware(['auth', 'role:pelanggan'])->group(function () {
     Route::patch('/keranjang/{key}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/keranjang/{key}', [CartController::class, 'destroy'])->name('cart.destroy');
     Route::delete('/keranjang', [CartController::class, 'clear'])->name('cart.clear');
+
+    // Checkout (FR-09)
+    Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');
 });
 
 // Panel kasir (admin juga boleh, lihat hasRole di model User)
