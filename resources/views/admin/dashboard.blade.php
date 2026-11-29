@@ -20,5 +20,13 @@
             </div>
         </a>
     </div>
+        <div class="col-md-4">
+        <a href="{{ route('admin.products.index') }}" class="card shadow-sm text-decoration-none h-100">
+            <div class="card-body">
+                <h5 class="card-title text-dark">Kelola Produk</h5>
+                <p class="card-text text-muted mb-0">Menu minuman: harga, stok, tingkat gula, dan foto.</p>
+            </div>
+        </a>
+    </div>
 </div>
 @endsection

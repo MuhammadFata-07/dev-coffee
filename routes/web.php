@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
@@ -30,4 +31,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
 
     Route::resource('categories', CategoryController::class)->except(['show']);
+
+    Route::resource('products', ProductController::class)->except(['show']);
+    Route::patch('products/{id}/restore', [ProductController::class, 'restore'])->name('products.restore');
 });
