@@ -3,14 +3,6 @@
 
 @section('content')
 @php
-    $statusLabel = [
-        'menunggu_pembayaran' => ['Menunggu pembayaran', 'text-bg-warning'],
-        'diproses'            => ['Diproses', 'text-bg-primary'],
-        'siap'                => ['Siap diambil', 'text-bg-success'],
-        'selesai'             => ['Selesai', 'text-bg-secondary'],
-        'dibatalkan'          => ['Dibatalkan', 'text-bg-danger'],
-    ][$order->status] ?? [$order->status, 'text-bg-light'];
-
     $metodeLabel = ['tunai' => 'Tunai', 'qris' => 'QRIS', 'transfer' => 'Transfer bank'];
 @endphp
 
@@ -24,8 +16,36 @@
                         <h3 class="fw-bold mb-0">{{ $order->order_no }}</h3>
                         <small class="text-muted">{{ $order->ordered_at->format('d/m/Y H:i') }}</small>
                     </div>
-                    <span class="badge fs-6 {{ $statusLabel[1] }}">{{ $statusLabel[0] }}</span>
+                    <span class="badge fs-6 {{ $order->statusBadge() }}">{{ $order->statusLabel() }}</span>
                 </div>
+
+                {{-- Progres status pesanan (FR-11) --}}
+                @if ($order->status === 'dibatalkan')
+                    <div class="alert alert-danger py-2">Pesanan ini dibatalkan. Stok sudah dikembalikan.</div>
+                @else
+                    @php
+                        $langkah = ['menunggu_pembayaran' => 'Bayar', 'diproses' => 'Diproses', 'siap' => 'Siap diambil', 'selesai' => 'Selesai'];
+                        $posisi  = array_search($order->status, array_keys($langkah));
+                    @endphp
+                    <div class="d-flex text-center small mb-3">
+                        @foreach (array_values($langkah) as $i => $nama)
+                            <div class="flex-fill">
+                                <div class="mx-auto rounded-circle d-flex align-items-center justify-content-center fw-bold mb-1
+                                            {{ $i <= $posisi ? 'text-white' : 'text-muted border' }}"
+                                     style="width: 32px; height: 32px; {{ $i <= $posisi ? 'background: var(--dev-green);' : '' }}">
+                                    {{ ($i < $posisi || $order->status === 'selesai') ? '✓' : $i + 1 }}
+                                </div>
+                                <span class="{{ $i === $posisi ? 'fw-semibold' : 'text-muted' }}">{{ $nama }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                    @if ($order->status === 'siap')
+                        <div class="alert alert-success py-2 fw-semibold">
+                            Pesananmu sudah siap!
+                            {{ $order->order_type === 'dine_in' ? 'Pesanan segera diantar ke meja ' . $order->table_no . '.' : 'Silakan ambil di kasir dengan menyebutkan nomor pesanan.' }}
+                        </div>
+                    @endif
+                @endif
 
                 <div class="row mb-3 small">
                     <div class="col-6">
@@ -122,7 +142,18 @@
                     </div>
                 @endif
 
-                <a href="{{ route('home') }}" class="btn btn-outline-secondary mt-3">&larr; Kembali ke menu</a>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary">&larr; Pesanan Saya</a>
+                    <a href="{{ route('home') }}" class="btn btn-outline-secondary">Kembali ke menu</a>
+                    @if ($order->canBeCancelledByCustomer())
+                        <form method="POST" action="{{ route('orders.cancel', $order) }}" class="ms-auto"
+                              onsubmit="return confirm('Batalkan pesanan {{ $order->order_no }}?')">
+                            @csrf
+                            @method('PATCH')
+                            <button class="btn btn-outline-danger">Batalkan Pesanan</button>
+                        </form>
+                    @endif
+                </div>
             </div>
         </div>
     </div>
