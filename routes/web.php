@@ -8,7 +8,9 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\Kasir\PaymentController as KasirPaymentController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 // Katalog untuk pelanggan (boleh dilihat tanpa login)
@@ -37,11 +39,22 @@ Route::middleware(['auth', 'role:pelanggan'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');
+
+    // Unggah bukti bayar QRIS/transfer (FR-10)
+    Route::post('/pesanan/{order}/bukti', [PaymentController::class, 'upload'])->name('payments.upload');
 });
+
+// Lihat gambar bukti bayar (pemilik pesanan atau kasir/admin, dicek di controller)
+Route::get('/pembayaran/{payment}/bukti', [PaymentController::class, 'proof'])->middleware('auth')->name('payments.proof');
 
 // Panel kasir (admin juga boleh, lihat hasRole di model User)
 Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->group(function () {
     Route::get('/', fn () => view('kasir.dashboard'))->name('dashboard');
+
+    // Verifikasi pembayaran (FR-10)
+    Route::get('pembayaran', [KasirPaymentController::class, 'index'])->name('payments.index');
+    Route::patch('pembayaran/{payment}/setujui', [KasirPaymentController::class, 'approve'])->name('payments.approve');
+    Route::patch('pembayaran/{payment}/tolak', [KasirPaymentController::class, 'reject'])->name('payments.reject');
 });
 
 // Panel admin
