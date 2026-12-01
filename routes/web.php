@@ -4,9 +4,12 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CatalogController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('home'))->name('home');
+// Katalog untuk pelanggan (boleh dilihat tanpa login)
+Route::get('/', [CatalogController::class, 'index'])->name('home');
+Route::get('/menu/{product}', [CatalogController::class, 'show'])->name('catalog.show');
 
 // Hanya untuk tamu (belum login)
 Route::middleware('guest')->group(function () {
