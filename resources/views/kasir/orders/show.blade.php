@@ -7,7 +7,12 @@
     $tombolMaju  = ['diproses' => 'Tandai Siap', 'siap' => 'Tandai Selesai'];
 @endphp
 
-<a href="{{ route('kasir.orders.index') }}" class="btn btn-sm btn-outline-secondary mb-3">&larr; Pesanan Masuk</a>
+<div class="d-flex justify-content-between mb-3">
+    <a href="{{ route('kasir.orders.index') }}" class="btn btn-sm btn-outline-secondary">&larr; Pesanan Masuk</a>
+    @if ($order->payment?->status === 'lunas' && $order->status !== 'dibatalkan')
+        <a href="{{ route('receipts.show', $order) }}" class="btn btn-sm btn-dev" target="_blank">Cetak Struk</a>
+    @endif
+</div>
 
 <div class="row g-3">
     <div class="col-lg-8">

@@ -145,6 +145,9 @@
                 <div class="d-flex flex-wrap gap-2 mt-3">
                     <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary">&larr; Pesanan Saya</a>
                     <a href="{{ route('home') }}" class="btn btn-outline-secondary">Kembali ke menu</a>
+                    @if ($order->payment?->status === 'lunas' && $order->status !== 'dibatalkan')
+                        <a href="{{ route('receipts.show', $order) }}" class="btn btn-dev">Lihat Struk</a>
+                    @endif
                     @if ($order->canBeCancelledByCustomer())
                         <form method="POST" action="{{ route('orders.cancel', $order) }}" class="ms-auto"
                               onsubmit="return confirm('Batalkan pesanan {{ $order->order_no }}?')">
