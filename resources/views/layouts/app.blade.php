@@ -19,6 +19,11 @@
         <a class="navbar-brand fw-bold" href="{{ route('home') }}">DevOrder</a>
         <div class="d-flex align-items-center gap-2">
             @auth
+                @if (auth()->user()->hasRole('pelanggan'))
+                    <a class="btn btn-sm btn-outline-light" href="{{ route('cart.index') }}">
+                        Keranjang <span class="badge text-bg-light">{{ app(\App\Services\Cart::class)->count() }}</span>
+                    </a>
+                @endif
                 @if (auth()->user()->hasRole('kasir'))
                     <a class="btn btn-sm btn-outline-light" href="{{ route('kasir.dashboard') }}">Kasir</a>
                 @endif
