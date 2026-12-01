@@ -66,15 +66,58 @@
                     </tfoot>
                 </table>
 
-                @if ($order->status === 'menunggu_pembayaran')
-                    <div class="alert alert-warning mb-0">
-                        @if ($order->payment?->method === 'tunai')
-                            Silakan bayar <strong>Rp{{ number_format($order->total, 0, ',', '.') }}</strong> di kasir dengan menyebutkan
-                            nomor pesanan <strong>{{ $order->order_no }}</strong>.
-                        @else
-                            Silakan bayar <strong>Rp{{ number_format($order->total, 0, ',', '.') }}</strong> lewat
-                            {{ $metodeLabel[$order->payment?->method] ?? '' }}, lalu unggah bukti pembayaran.
-                            {{-- Form unggah bukti ditambahkan di FR-10 --}}
+                {{-- Pembayaran (FR-10) --}}
+                @php $pay = $order->payment; @endphp
+                @if ($pay)
+                    <div class="border rounded p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Status pembayaran</strong>
+                            @if ($pay->status === 'lunas')
+                                <span class="badge text-bg-success">Lunas</span>
+                            @elseif ($pay->status === 'ditolak')
+                                <span class="badge text-bg-danger">Ditolak</span>
+                            @elseif ($pay->proof_image)
+                                <span class="badge text-bg-info">Menunggu verifikasi kasir</span>
+                            @else
+                                <span class="badge text-bg-warning">Belum dibayar</span>
+                            @endif
+                        </div>
+
+                        @if ($pay->status === 'lunas')
+                            <p class="mb-0 small text-muted">Dibayar {{ $pay->paid_at?->format('d/m/Y H:i') }}. Terima kasih!</p>
+                        @elseif ($order->status === 'menunggu_pembayaran')
+                            @if (! $pay->needsProof())
+                                <p class="mb-0">Silakan bayar <strong>Rp{{ number_format($order->total, 0, ',', '.') }}</strong> di kasir dengan
+                                    menyebutkan nomor pesanan <strong>{{ $order->order_no }}</strong>.</p>
+                            @else
+                                @if ($pay->status === 'ditolak')
+                                    <div class="alert alert-danger small py-2">Bukti sebelumnya ditolak kasir. Silakan unggah bukti yang benar.</div>
+                                @endif
+
+                                <p class="small mb-2">Bayar <strong>Rp{{ number_format($order->total, 0, ',', '.') }}</strong> lewat
+                                    {{ $metodeLabel[$pay->method] ?? $pay->method }}, lalu unggah foto/screenshot buktinya
+                                    (JPG/PNG, maks 2 MB).</p>
+
+                                @if ($pay->proof_image)
+                                    <div class="mb-2">
+                                        <a href="{{ route('payments.proof', $pay) }}" target="_blank">
+                                            <img src="{{ route('payments.proof', $pay) }}" alt="Bukti pembayaran" class="rounded border"
+                                                 style="max-height: 160px;">
+                                        </a>
+                                    </div>
+                                @endif
+
+                                <form method="POST" action="{{ route('payments.upload', $order) }}" enctype="multipart/form-data"
+                                      class="d-flex flex-wrap gap-2 align-items-start">
+                                    @csrf
+                                    <div class="flex-grow-1">
+                                        <input type="file" name="proof_image" accept=".jpg,.jpeg,.png" required
+                                               class="form-control @error('proof_image') is-invalid @enderror">
+                                        @error('proof_image') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    </div>
+                                    <button class="btn btn-dev">{{ $pay->proof_image ? 'Ganti Bukti' : 'Unggah Bukti' }}</button>
+                                </form>
+                            @endif
                         @endif
                     </div>
                 @endif
