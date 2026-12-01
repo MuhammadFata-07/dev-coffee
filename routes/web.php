@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
@@ -37,4 +38,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::resource('products', ProductController::class)->except(['show']);
     Route::patch('products/{id}/restore', [ProductController::class, 'restore'])->name('products.restore');
+
+    // Harga & stok (FR-07)
+    Route::get('stock', [StockController::class, 'index'])->name('stock.index');
+    Route::get('stock/logs', [StockController::class, 'logs'])->name('stock.logs');
+    Route::get('stock/{product}', [StockController::class, 'edit'])->name('stock.edit');
+    Route::patch('stock/{product}/price', [StockController::class, 'updatePrice'])->name('stock.price');
+    Route::post('stock/{product}/adjust', [StockController::class, 'adjust'])->name('stock.adjust');
 });
