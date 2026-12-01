@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Kasir\PaymentController as KasirPaymentController;
 use App\Http\Controllers\Kasir\WalkInOrderController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReceiptController;
 use Illuminate\Support\Facades\Route;
 
 // Katalog untuk pelanggan (boleh dilihat tanpa login)
@@ -53,6 +55,9 @@ Route::middleware(['auth', 'role:pelanggan'])->group(function () {
 // Lihat gambar bukti bayar (pemilik pesanan atau kasir/admin, dicek di controller)
 Route::get('/pembayaran/{payment}/bukti', [PaymentController::class, 'proof'])->middleware('auth')->name('payments.proof');
 
+// Struk digital (FR-13): pemilik pesanan atau kasir/admin, dicek di controller
+Route::get('/struk/{order}', [ReceiptController::class, 'show'])->middleware('auth')->name('receipts.show');
+
 // Panel kasir (admin juga boleh, lihat hasRole di model User)
 Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->group(function () {
     Route::get('/', fn () => view('kasir.dashboard'))->name('dashboard');
@@ -91,4 +96,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('stock/{product}', [StockController::class, 'edit'])->name('stock.edit');
     Route::patch('stock/{product}/price', [StockController::class, 'updatePrice'])->name('stock.price');
     Route::post('stock/{product}/adjust', [StockController::class, 'adjust'])->name('stock.adjust');
+
+    // Laporan penjualan (FR-13)
+    Route::get('laporan', [ReportController::class, 'index'])->name('reports.index');
 });

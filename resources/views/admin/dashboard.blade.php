@@ -36,5 +36,13 @@
             </div>
         </a>
     </div>
+    <div class="col-md-4">
+        <a href="{{ route('admin.reports.index') }}" class="card shadow-sm text-decoration-none h-100">
+            <div class="card-body">
+                <h5 class="card-title text-dark">Laporan Penjualan</h5>
+                <p class="card-text text-muted mb-0">Pendapatan harian/bulanan, metode bayar, dan menu terlaris.</p>
+            </div>
+        </a>
+    </div>
 </div>
 @endsection
