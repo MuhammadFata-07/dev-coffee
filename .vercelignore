@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+.vercel
+database/*.sqlite
+node_modules
+public/storage
+storage/app/private/*
+storage/app/public/*
+storage/logs/*
+tests
+vendor

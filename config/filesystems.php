@@ -1,5 +1,14 @@
 <?php
 
+// Di Vercel, disk 'local' dan 'public' diarahkan ke Vercel Blob (UPLOAD_DRIVER=vercel-blob).
+// Di laptop tidak perlu diatur, file tetap disimpan di folder storage/.
+$vercelBlob = [
+    'driver' => 'vercel-blob',
+    'token' => env('BLOB_READ_WRITE_TOKEN'),
+    'store_id' => env('BLOB_STORE_ID'),
+    'throw' => true,
+];
+
 return [
 
     /*
@@ -30,7 +39,7 @@ return [
 
     'disks' => [
 
-        'local' => [
+        'local' => env('UPLOAD_DRIVER') === 'vercel-blob' ? $vercelBlob : [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => true,
@@ -38,7 +47,7 @@ return [
             'report' => false,
         ],
 
-        'public' => [
+        'public' => env('UPLOAD_DRIVER') === 'vercel-blob' ? $vercelBlob : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',

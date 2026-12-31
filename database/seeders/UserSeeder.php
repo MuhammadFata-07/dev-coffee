@@ -21,7 +21,7 @@ class UserSeeder extends Seeder
                 ['email' => $email],
                 [
                     'name'      => $name,
-                    'password'  => 'password', // otomatis di-hash oleh cast 'hashed'
+                    'password'  => env('DEMO_PASSWORD', 'password'), // otomatis di-hash oleh cast 'hashed'
                     'role_id'   => Role::where('name', $role)->value('id'),
                     'is_active' => true,
                 ]

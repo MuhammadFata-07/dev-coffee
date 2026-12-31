@@ -14,6 +14,7 @@ use App\Http\Controllers\Kasir\PaymentController as KasirPaymentController;
 use App\Http\Controllers\Kasir\WalkInOrderController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\ReceiptController;
 use Illuminate\Support\Facades\Route;
 
@@ -100,3 +101,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Laporan penjualan (FR-13)
     Route::get('laporan', [ReportController::class, 'index'])->name('reports.index');
 });
+
+// Foto produk saat disimpan di Vercel Blob. Hanya folder products/, bukti bayar tidak ikut terbuka.
+if (config('filesystems.disks.public.driver') === 'vercel-blob') {
+    Route::get('/storage/products/{file}', ProductImageController::class)
+        ->where('file', '[A-Za-z0-9._-]+')
+        ->withoutMiddleware('web')
+        ->name('products.image');
+}
