@@ -18,7 +18,7 @@
     <div class="col-lg-8">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                     <div>
                         <h3 class="fw-bold mb-0">{{ $order->order_no }}</h3>
                         <small class="text-muted">{{ $order->ordered_at->format('d/m/Y H:i') }}</small>

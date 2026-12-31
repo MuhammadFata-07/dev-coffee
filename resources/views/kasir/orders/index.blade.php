@@ -46,7 +46,7 @@
 
 <div class="card shadow-sm">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 tabel-kartu">
             <thead class="table-light">
                 <tr>
                     <th>No. pesanan</th><th>Pelanggan</th><th>Jenis</th><th class="text-center">Item</th>
@@ -60,20 +60,20 @@
                         <a href="{{ route('kasir.orders.show', $o) }}" class="fw-semibold text-dark">{{ $o->order_no }}</a>
                         <small class="text-muted d-block">{{ $o->ordered_at->format('d/m/Y H:i') }}</small>
                     </td>
-                    <td>
+                    <td data-label="Pelanggan">
                         {{ $o->user?->name ?? $o->customer_name ?? '-' }}
                         @if (! $o->user_id) <span class="badge text-bg-light border">walk-in</span> @endif
                     </td>
-                    <td>{{ $o->order_type === 'dine_in' ? 'Meja ' . $o->table_no : 'Pickup' }}</td>
-                    <td class="text-center">{{ $o->items_sum_qty }}</td>
-                    <td class="text-end">Rp{{ number_format($o->total, 0, ',', '.') }}</td>
-                    <td class="text-center">
+                    <td data-label="Jenis">{{ $o->order_type === 'dine_in' ? 'Meja ' . $o->table_no : 'Pickup' }}</td>
+                    <td class="text-center" data-label="Item">{{ $o->items_sum_qty }}</td>
+                    <td class="text-end" data-label="Total">Rp{{ number_format($o->total, 0, ',', '.') }}</td>
+                    <td class="text-center" data-label="Status">
                         <span class="badge {{ $o->statusBadge() }}">{{ $o->statusLabel() }}</span>
                         @if ($o->status === 'menunggu_pembayaran')
                             <small class="d-block text-muted">bayar: {{ $o->payment?->status ?? '-' }}</small>
                         @endif
                     </td>
-                    <td class="text-end text-nowrap">
+                    <td class="text-end text-nowrap aksi">
                         @if (isset($tombolMaju[$o->status]))
                             <form method="POST" action="{{ route('kasir.orders.advance', $o) }}" class="d-inline">
                                 @csrf

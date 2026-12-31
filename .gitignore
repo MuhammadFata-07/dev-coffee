@@ -26,6 +26,8 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /.vercel
+.env*
+!.env.example
 
 # QRIS asli kedai: tidak ikut ke repo publik
 /public/images/qris.jpg

@@ -2,11 +2,15 @@
 @section('title', 'Masuk')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h4 class="mb-3">Masuk</h4>
+<div class="gerbang">
+    <div class="gerbang-foto">
+        <p>Selamat datang lagi.</p>
+        <img src="{{ asset('images/hero-matcha-latte.png') }}" alt="">
+    </div>
+    <div class="gerbang-form">
+        <div>
+            <div>
+                <h1>Masuk</h1>
 
                 <form method="POST" action="{{ route('login') }}">
                     @csrf
@@ -24,7 +28,7 @@
                         <input class="form-check-input" type="checkbox" name="remember" id="remember">
                         <label class="form-check-label" for="remember">Ingat saya</label>
                     </div>
-                    <button class="btn btn-dev w-100">Masuk</button>
+                    <button class="btn btn-dev btn-lg w-100">Masuk</button>
                 </form>
 
                 <p class="text-center small mt-3 mb-0">

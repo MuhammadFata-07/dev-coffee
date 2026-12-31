@@ -6,9 +6,14 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    // Batas salah kata sandi per menit untuk satu email dari satu alamat IP
+    private const MAKS_PERCOBAAN = 5;
+
     public function showRegister()
     {
         return view('auth.register');
@@ -50,13 +55,24 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
+        $kunci = 'login:' . sha1(Str::lower($credentials['email']) . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN)) {
+            return back()
+                ->withErrors(['email' => 'Terlalu banyak percobaan masuk. Coba lagi dalam ' . RateLimiter::availableIn($kunci) . ' detik.'])
+                ->onlyInput('email');
+        }
+
         // is_active = true: akun nonaktif tidak bisa login
         if (! Auth::attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
+            RateLimiter::hit($kunci, 60);
+
             return back()
                 ->withErrors(['email' => 'Email atau kata sandi salah, atau akun tidak aktif.'])
                 ->onlyInput('email');
         }
 
+        RateLimiter::clear($kunci);
         $request->session()->regenerate();
 
         return $this->redirectByRole(Auth::user());

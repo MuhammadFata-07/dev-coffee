@@ -20,7 +20,7 @@
                 <div class="card shadow-sm mb-3">
                     <div class="card-header bg-white fw-semibold">{{ $cat->name }}</div>
                     <div class="table-responsive">
-                        <table class="table align-middle mb-0">
+                        <table class="table align-middle mb-0 tabel-walkin">
                             <tbody>
                             @foreach ($cat->products as $p)
                                 <tr class="{{ $p->stock < 1 ? 'table-light text-muted' : '' }}">
@@ -42,10 +42,14 @@
                                             </div>
                                         @endforeach
                                     </td>
-                                    <td style="width: 100px;">
-                                        <input type="number" name="items[{{ $p->id }}][qty]" min="0" max="{{ min(50, $p->stock) }}"
+                                    <td class="kolom-jumlah">
+                                        <div class="jumlah">
+                                        <button type="button" data-ubah="-1" aria-label="Kurangi {{ $p->name }}" @disabled($p->stock < 1)>&minus;</button>
+                                        <input type="number" inputmode="numeric" aria-label="Jumlah {{ $p->name }}" name="items[{{ $p->id }}][qty]" min="0" max="{{ min(50, $p->stock) }}"
                                                value="{{ old('items.' . $p->id . '.qty', 0) }}" data-price="{{ $p->price }}"
-                                               class="form-control form-control-sm text-center qty" @disabled($p->stock < 1)>
+                                               class="qty" @disabled($p->stock < 1)>
+                                        <button type="button" data-ubah="1" aria-label="Tambah {{ $p->name }}" @disabled($p->stock < 1)>+</button>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach

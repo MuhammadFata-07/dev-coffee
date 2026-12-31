@@ -12,6 +12,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Di Vercel, HTTPS berhenti di proxy. Tanpa ini link dan form memakai http://
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies);
+        }
+
+        $middleware->web(prepend: [\App\Http\Middleware\AbaikanQueryArray::class]);
+
         $middleware->alias([
         'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);

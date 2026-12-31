@@ -10,10 +10,10 @@
     <div class="col-lg-8">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                     <div>
                         <small class="text-muted">Nomor pesanan</small>
-                        <h3 class="fw-bold mb-0">{{ $order->order_no }}</h3>
+                        <h1 class="h3 mb-0">{{ $order->order_no }}</h1>
                         <small class="text-muted">{{ $order->ordered_at->format('d/m/Y H:i') }}</small>
                     </div>
                     <span class="badge fs-6 {{ $order->statusBadge() }}">{{ $order->statusLabel() }}</span>
@@ -27,18 +27,14 @@
                         $langkah = ['menunggu_pembayaran' => 'Bayar', 'diproses' => 'Diproses', 'siap' => 'Siap diambil', 'selesai' => 'Selesai'];
                         $posisi  = array_search($order->status, array_keys($langkah));
                     @endphp
-                    <div class="d-flex text-center small mb-3">
+                    <ol class="langkah">
                         @foreach (array_values($langkah) as $i => $nama)
-                            <div class="flex-fill">
-                                <div class="mx-auto rounded-circle d-flex align-items-center justify-content-center fw-bold mb-1
-                                            {{ $i <= $posisi ? 'text-white' : 'text-muted border' }}"
-                                     style="width: 32px; height: 32px; {{ $i <= $posisi ? 'background: var(--dev-green);' : '' }}">
-                                    {{ ($i < $posisi || $order->status === 'selesai') ? '✓' : $i + 1 }}
-                                </div>
-                                <span class="{{ $i === $posisi ? 'fw-semibold' : 'text-muted' }}">{{ $nama }}</span>
-                            </div>
+                            <li @class(['lewat' => $i <= $posisi, 'kini' => $i === $posisi]) @if ($i === $posisi) aria-current="step" @endif>
+                                <span>{{ ($i < $posisi || $order->status === 'selesai') ? '✓' : $i + 1 }}</span>
+                                {{ $nama }}
+                            </li>
                         @endforeach
-                    </div>
+                    </ol>
                     @if ($order->status === 'siap')
                         <div class="alert alert-success py-2 fw-semibold">
                             Pesananmu sudah siap!
@@ -89,7 +85,7 @@
                 {{-- Pembayaran (FR-10) --}}
                 @php $pay = $order->payment; @endphp
                 @if ($pay)
-                    <div class="border rounded p-3">
+                    <div class="border rounded p-3 mt-3">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <strong>Status pembayaran</strong>
                             @if ($pay->status === 'lunas')
@@ -114,9 +110,9 @@
                                     <div class="alert alert-danger small py-2">Bukti sebelumnya ditolak kasir. Silakan unggah bukti yang benar.</div>
                                 @endif
 
-                                <p class="small mb-2">Bayar <strong>Rp{{ number_format($order->total, 0, ',', '.') }}</strong> lewat
-                                    {{ $metodeLabel[$pay->method] ?? $pay->method }}, lalu unggah foto/screenshot buktinya
-                                    (JPG/PNG, maks 2 MB).</p>
+                                @include('orders._tujuan-bayar')
+
+                                <p class="small mb-2">Setelah membayar, unggah foto atau screenshot buktinya (JPG atau PNG).</p>
 
                                 @if ($pay->proof_image)
                                     <div class="mb-2">
@@ -131,7 +127,7 @@
                                       class="d-flex flex-wrap gap-2 align-items-start">
                                     @csrf
                                     <div class="flex-grow-1">
-                                        <input type="file" name="proof_image" accept=".jpg,.jpeg,.png" required
+                                        <input type="file" name="proof_image" accept=".jpg,.jpeg,.png" required data-perkecil aria-label="Foto bukti pembayaran"
                                                class="form-control @error('proof_image') is-invalid @enderror">
                                         @error('proof_image') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                     </div>
