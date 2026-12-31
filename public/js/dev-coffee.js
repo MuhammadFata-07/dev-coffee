@@ -130,4 +130,39 @@
         );
         kartu.forEach(k => pengamat.observe(k));
     }
+
+    // Etalase beranda: panel terbuka saat disorot, difokus lewat keyboard, atau diketuk
+    const panel = [...document.querySelectorAll('.panel')];
+    const buka = p => {
+        if (p.classList.contains('aktif')) return;
+        panel.forEach(x => x.classList.toggle('aktif', x === p));
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        p.querySelector('img').animate([{ transform: 'translateY(60px) rotate(-10deg)' }, { transform: 'none' }],
+            { duration: 700, easing: 'cubic-bezier(.34, 1.56, .64, 1)' });
+    };
+    panel.forEach(p => {
+        p.addEventListener('pointerenter', e => e.pointerType === 'mouse' && buka(p));
+        p.addEventListener('focus', () => p.matches(':focus-visible') && buka(p));
+        p.addEventListener('click', e => {
+            // Layar sentuh lebar: ketukan pertama membuka panel, ketukan kedua masuk ke detail
+            if (matchMedia('(min-width: 992px)').matches && ! p.classList.contains('aktif')) { e.preventDefault(); buka(p); }
+        });
+    });
+    if (panel.length) {
+        // HP tidak punya kursor: gelas bergerak saat panelnya digeser masuk layar
+        const terlihat = new IntersectionObserver(
+            daftar => daftar.forEach(d => d.target.classList.toggle('tampak', d.intersectionRatio >= .6)), { threshold: .6 });
+        panel.forEach(p => terlihat.observe(p));
+        panel[0].parentElement.classList.add('hidup');
+    }
+
+    // Panel atau kartu yang diklik ditandai supaya gelasnya berpindah halus ke halaman detail
+    let ditandai = [];
+    document.addEventListener('click', e => {
+        const asal = e.target.closest('a') && e.target.closest('.panel, .menu');
+        if (! asal || e.defaultPrevented) return;
+        ditandai.forEach(el => { el.style.viewTransitionName = ''; });
+        ditandai = [asal.querySelector('.rasa') ?? asal, asal.querySelector('img'), asal.querySelector('.panel-kata')].filter(Boolean);
+        ditandai.forEach((el, i) => { el.style.viewTransitionName = ['latar', 'cup', 'kata'][i]; });
+    });
 })();

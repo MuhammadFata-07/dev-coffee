@@ -9,6 +9,7 @@
     <link href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700|instrument-sans:400,500,600,700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ asset('css/dev-coffee.css') }}?v={{ @filemtime(public_path('css/dev-coffee.css')) }}" rel="stylesheet">
+    @stack('head')
 </head>
 <body>
 <a class="lewati" href="#isi">Langsung ke isi</a>

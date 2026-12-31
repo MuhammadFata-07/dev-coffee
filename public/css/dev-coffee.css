@@ -103,17 +103,57 @@ thead.table-light th { font-size: .84rem; font-weight: 600; white-space: nowrap;
 .rasa .inisial { display: grid; place-items: center; width: 100%; height: 100%; font: 700 4rem var(--font-display); color: var(--dev-green); }
 
 /* ---------- Beranda ---------- */
-.pembuka { overflow: hidden; background: var(--dev-green); color: #fff; }
-.pembuka .container { display: grid; grid-template-columns: 1.05fr 1fr; align-items: end; gap: 2rem; }
-.pembuka-teks { align-self: center; padding: 4.5rem 0; }
-.pembuka h1 { margin-bottom: 1.1rem; font-size: clamp(2.5rem, 1.5rem + 3.4vw, 4.3rem); font-weight: 700; line-height: .98; letter-spacing: -.045em; }
-.pembuka p { max-width: 38ch; margin-bottom: 1.9rem; font-size: 1.1rem; color: rgba(255,255,255,.86); }
-.btn-krem { --bs-btn-color: var(--dev-pine); --bs-btn-bg: var(--dev-cream); --bs-btn-border-color: var(--dev-cream); --bs-btn-hover-bg: #fff; --bs-btn-hover-border-color: #fff; --bs-btn-hover-color: var(--dev-pine); --bs-btn-active-bg: #fff; --bs-btn-padding-y: .85rem; --bs-btn-padding-x: 1.5rem; }
-.gelas { position: relative; align-self: stretch; min-height: 460px; }
-.gelas img { position: absolute; bottom: -6%; width: 58%; filter: drop-shadow(0 18px 18px rgba(20,27,16,.38)); }
-.gelas img:nth-child(1) { left: -9%; }
-.gelas img:nth-child(2) { right: -9%; }
-.gelas img:nth-child(3) { left: 14%; bottom: -10%; width: 72%; }
+.pembuka { padding-bottom: 2.5rem; }
+.pembuka .container { display: grid; grid-template-columns: 2fr 1fr; align-items: end; gap: 1rem 2rem; padding-block: 2.5rem 1.5rem; }
+.pembuka h1 { margin: 0; font-size: clamp(2.25rem, 4.4vw, 4rem); font-weight: 700; line-height: 1; letter-spacing: -.035em; }
+.pembuka .container > div { text-align: right; }
+.pembuka p { margin-bottom: 1rem; text-wrap: balance; }
+
+/* Etalase. HP dan tablet: geser ke samping, semua panel terbuka */
+.etalase { display: flex; gap: 8px; padding-inline: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; scrollbar-width: none; }
+.etalase::-webkit-scrollbar { display: none; }
+.panel {
+    --tinggi: clamp(340px, calc(100svh - 68px), 440px); /* mengecil di HP yang dimiringkan */
+    position: relative; flex: 0 0 min(82%, 340px); height: var(--tinggi); overflow: hidden; border-radius: var(--radius); scroll-snap-align: start;
+    background: var(--latar); color: var(--teks); text-decoration: none;
+}
+.panel:focus-visible { outline: 3px solid var(--teks); outline-offset: -8px; }
+.panel-kata {
+    position: absolute; top: 36px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+    font: 700 min(14vw, 60px)/1 var(--font-display); letter-spacing: -.045em;
+}
+.panel-cup { position: absolute; left: 50%; bottom: 72px; width: calc(var(--tinggi) - 132px); transform: translateX(-50%); transform-origin: 50% 100%; }
+.panel-cup::before { content: ""; position: absolute; inset: auto 20% 3%; height: 9%; background: radial-gradient(closest-side, rgba(0,0,0,.4), transparent); }
+.panel-cup img { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.panel-info { position: absolute; inset: auto 20px 20px; display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+.panel-info strong { display: block; font-weight: 600; line-height: 1.25; }
+.panel-tombol { flex: none; padding: 10px 16px; border-radius: var(--radius-sm); background: var(--teks); color: var(--latar); font-weight: 600; line-height: 1.25; }
+/* HP dan tablet: gelas miring selama panelnya belum terlihat, lalu tegak saat digeser masuk (kelas dari dev-coffee.js) */
+@media (max-width: 991.98px) and (prefers-reduced-motion: no-preference) {
+    .etalase.hidup .panel-cup img { transform: translateY(60px) rotate(-10deg); transition: transform .3s; }
+    .etalase.hidup .tampak .panel-cup img { transform: none; transition: transform .7s cubic-bezier(.34,1.56,.64,1); }
+}
+/* Laptop: satu panel terbuka, sisanya mengecil */
+@media (min-width: 992px) {
+    .etalase { gap: 0; margin-inline: max(24px, calc(50% - 880px)); padding: 0; overflow: hidden; border-radius: 20px; }
+    .panel {
+        --tinggi: clamp(420px, calc(100svh - 284px), 680px); --huruf: min(10vw, 176px);
+        flex: 1 1 0; min-width: 0; border-radius: 0; transition: flex-grow .6s cubic-bezier(.22,1,.36,1);
+    }
+    /* Sama dengan sudut .etalase, supaya tetap membulat selama berpindah ke detail */
+    .panel:first-child { border-radius: 20px 0 0 20px; }
+    .panel:last-child { border-radius: 0 20px 20px 0; }
+    .panel.aktif { flex-grow: 5; }
+    .panel-kata { font-size: var(--huruf); opacity: 0; transition: opacity .3s; }
+    /* Tinggi sisa di bawah nama, supaya gelas hanya menutupi kaki hurufnya */
+    .panel-cup { bottom: 8px; width: min(500px, 40vw, (var(--tinggi) - 44px - .72 * var(--huruf)) * 1.087); transition: transform .6s cubic-bezier(.22,1,.36,1); }
+    .panel:not(.aktif) .panel-cup { transform: translate(-50%, -42%) scale(.4); }
+    .panel:not(.aktif) .panel-info { inset-inline: 12px; }
+    .panel-tombol { opacity: 0; transition: opacity .2s; }
+    .panel:not(.aktif) .panel-tombol { display: none; }
+    .panel.aktif :is(.panel-kata, .panel-tombol) { opacity: 1; }
+}
+
 .cara { border-bottom: 1px solid var(--dev-line); background: var(--dev-paper); }
 .cara ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 0; padding: 1.7rem 0; list-style: none; }
 .cara li { display: flex; gap: .9rem; align-items: center; color: var(--dev-muted); font-size: .95rem; }
@@ -155,6 +195,11 @@ thead.table-light th { font-size: .84rem; font-weight: 600; white-space: nowrap;
 .detail { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
 .detail > .rasa { aspect-ratio: 1; overflow: hidden; border-radius: 24px; }
 .detail > .rasa img { width: 100%; height: 100%; object-fit: contain; padding: 6%; }
+/* Foto bawaan: gelas miring di depan nama besarnya, di atas warna minumannya */
+.panggung { position: relative; width: 100%; aspect-ratio: 1; max-height: max(340px, calc(100svh - 170px)); container-type: size; overflow: hidden; border-radius: 24px; background: var(--latar); color: var(--teks); view-transition-name: latar; }
+.panggung > * { --huruf: min(23cqw, 160cqw / var(--jumlah-huruf), 176px); position: absolute; left: 50%; translate: -50%; }
+.panggung-kata { top: 28px; white-space: nowrap; font: 700 var(--huruf)/1 var(--font-display); letter-spacing: -.045em; view-transition-name: kata; }
+.panggung-cup { bottom: 8px; width: min(92cqw, (100cqh - 36px - .72 * var(--huruf)) * 1.087); height: auto; aspect-ratio: 1; rotate: 12deg; view-transition-name: cup; }
 .detail h1 { margin: .3rem 0 .6rem; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.3rem); font-weight: 700; line-height: 1.02; letter-spacing: -.035em; }
 .detail .harga-besar { font: 650 1.6rem var(--font-display); }
 .fakta { display: flex; gap: 2.2rem; margin: 1.4rem 0; padding: 1rem 0; border-block: 1px solid var(--dev-line); }
@@ -175,6 +220,18 @@ thead.table-light th { font-size: .84rem; font-weight: 600; white-space: nowrap;
 .beli { display: flex; align-items: end; justify-content: space-between; margin: 1.3rem 0 1rem; }
 .beli #total-harga { font: 700 1.8rem var(--font-display); font-variant-numeric: tabular-nums; }
 .btn-lg { --bs-btn-padding-y: .9rem; --bs-btn-font-size: 1.05rem; --bs-btn-border-radius: 12px; }
+
+/* ---------- Perpindahan ke detail ---------- */
+/* Panel atau kartu yang diklik diberi nama latar, cup, dan kata oleh dev-coffee.js */
+.nav-dev { view-transition-name: nav; }
+::view-transition-group(*) { animation-duration: .55s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+::view-transition-group(latar) { overflow: clip; border-radius: 24px; }
+/* Kartu menu tidak punya nama besar, jadi tanpa ini namanya dianggap elemen baru dan menimpa gelas */
+::view-transition-group(cup) { z-index: 1; }
+::view-transition-group(nav) { z-index: 2; }
+::view-transition-old(latar), ::view-transition-new(latar) { height: 100%; object-fit: cover; object-position: top; }
+/* Foto lama tetap di bawah foto baru, jadi gelas tidak hilang walau foto baru terlambat dimuat */
+::view-transition-old(cup), ::view-transition-new(cup) { animation: none; mix-blend-mode: normal; }
 
 /* ---------- Keranjang & checkout ---------- */
 .item-keranjang { display: grid; grid-template-columns: 88px 1fr auto 110px; gap: 1rem 1.2rem; align-items: center; padding: 1.1rem 0; border-bottom: 1px solid var(--dev-line); }
@@ -239,20 +296,14 @@ main > .d-flex.justify-content-between .btn { white-space: nowrap; }
 
 @media (max-width: 991.98px) {
     .daftar-menu { grid-template-columns: repeat(3, 1fr); }
-    .gelas { min-height: 380px; }
     .ringkasan { position: static; }
 }
 @media (max-width: 767.98px) {
     .nav-dev .container { min-height: 60px; gap: .15rem; }
     .merek small, .nav-dev .label-hp { display: none; }
     .nav-dev a.tautan, .nav-dev button.tautan { padding: 0 .7rem; }
-    .pembuka .container { grid-template-columns: 1fr; gap: 0; }
-    .pembuka-teks { padding: 2.6rem 0 1rem; }
-    .gelas { min-height: 0; height: 74vw; max-height: 380px; }
-    .gelas img { width: auto; height: 82%; }
-    .gelas img:nth-child(3) { left: 50%; width: auto; height: 100%; transform: translateX(-50%); }
-    .gelas img:nth-child(1) { left: -8%; }
-    .gelas img:nth-child(2) { right: -8%; }
+    .pembuka .container { grid-template-columns: 1fr; padding-top: 2rem; }
+    .pembuka .container > div { text-align: left; }
     .cara ol { grid-template-columns: 1fr; gap: 1rem; padding: 1.4rem 0; }
     .cari { flex: 1 1 100%; }
     .daftar-menu { grid-template-columns: repeat(2, 1fr); gap: 1.6rem .85rem; }

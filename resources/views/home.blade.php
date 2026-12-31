@@ -1,22 +1,34 @@
 @extends('layouts.app')
 @section('title', 'Menu')
 
+@include('catalog._transisi')
+
 {{-- Bagian pembuka hanya di halaman pertama, bukan saat mencari atau menyaring --}}
 @if (! request('q') && ! request('kategori') && $products->onFirstPage())
 @section('pembuka')
 <section class="pembuka">
     <div class="container">
-        <div class="pembuka-teks">
-            <h1>Pesan dulu,<br>ngopi tanpa antre.</h1>
-            <p>Pilih minumanmu dari HP, lalu ambil di kedai atau minum di tempat.</p>
-            <a href="#menu" class="btn btn-krem">Lihat menu</a>
-        </div>
-        <div class="gelas" aria-hidden="true">
-            <img src="{{ asset('images/hero-americano.png') }}" alt="">
-            <img src="{{ asset('images/hero-matcha-latte.png') }}" alt="">
-            <img src="{{ asset('images/hero-caramel-latte.png') }}" alt="">
+        <h1>Pesan dulu, tinggal ambil di kedai</h1>
+        <div>
+            <p>Ada {{ $products->total() }} menu kopi dan non kopi, bisa juga diminum di tempat.</p>
+            <a href="#menu" class="btn btn-dev">Lihat semua menu</a>
         </div>
     </div>
+    @if ($etalase->isNotEmpty())
+        <div class="etalase">
+            @foreach ($etalase as $p)
+                <a href="{{ route('catalog.show', $p) }}" @class(['panel', 'aktif' => $loop->first])
+                   style="--latar: {{ $p->warna[0] }}; --teks: {{ $p->warna[1] }}">
+                    <span class="panel-kata" aria-hidden="true">{{ Str::before($p->name, ' ') }}</span>
+                    <span class="panel-cup"><img src="{{ $p->image_url }}" alt="" width="500" height="500"></span>
+                    <span class="panel-info">
+                        <span><strong>{{ $p->name }}</strong><span class="harga">Rp{{ number_format($p->price, 0, ',', '.') }}</span></span>
+                        <span class="panel-tombol" aria-hidden="true">Lihat detail</span>
+                    </span>
+                </a>
+            @endforeach
+        </div>
+    @endif
 </section>
 <section class="cara" aria-label="Cara memesan">
     <div class="container">
