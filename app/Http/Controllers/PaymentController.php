@@ -28,6 +28,7 @@ class PaymentController extends Controller
             'proof_image' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ], [
             'proof_image.required' => 'Pilih file bukti pembayaran.',
+            'proof_image.uploaded' => 'Foto gagal diunggah. Pastikan ukurannya maksimal 2 MB, lalu coba lagi.',
             'proof_image.image'    => 'File harus berupa gambar.',
             'proof_image.mimes'    => 'Bukti harus berformat JPG atau PNG.',
             'proof_image.max'      => 'Ukuran bukti maksimal 2 MB.',

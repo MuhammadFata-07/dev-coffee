@@ -43,7 +43,7 @@
 
 <div class="card shadow-sm">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 tabel-kartu">
             <thead class="table-light">
                 <tr>
                     <th>No. pesanan</th><th>Pelanggan</th><th>Metode</th><th class="text-end">Jumlah</th>
@@ -58,10 +58,10 @@
                         <span class="fw-semibold">{{ $order?->order_no }}</span>
                         <small class="text-muted d-block">{{ $order?->ordered_at?->format('d/m/Y H:i') }}</small>
                     </td>
-                    <td>{{ $order?->user?->name ?? $order?->customer_name ?? '-' }}</td>
-                    <td>{{ $metodeLabel[$pay->method] ?? $pay->method }}</td>
-                    <td class="text-end">Rp{{ number_format($pay->amount, 0, ',', '.') }}</td>
-                    <td class="text-center">
+                    <td data-label="Pelanggan">{{ $order?->user?->name ?? $order?->customer_name ?? '-' }}</td>
+                    <td data-label="Metode">{{ $metodeLabel[$pay->method] ?? $pay->method }}</td>
+                    <td class="text-end" data-label="Jumlah">Rp{{ number_format($pay->amount, 0, ',', '.') }}</td>
+                    <td class="text-center" data-label="Bukti">
                         @if ($pay->proof_image)
                             <a href="{{ route('payments.proof', $pay) }}" target="_blank">
                                 <img src="{{ route('payments.proof', $pay) }}" alt="Bukti" class="rounded border"
@@ -73,7 +73,7 @@
                             <small class="text-muted">Bayar di kasir</small>
                         @endif
                     </td>
-                    <td class="text-center">
+                    <td class="text-center" data-label="Status">
                         @if ($pay->status === 'lunas')
                             <span class="badge text-bg-success">Lunas</span>
                             <small class="text-muted d-block">{{ $pay->verifier?->name }}</small>
@@ -83,7 +83,7 @@
                             <span class="badge text-bg-warning">Menunggu</span>
                         @endif
                     </td>
-                    <td class="text-end text-nowrap">
+                    <td class="text-end text-nowrap aksi">
                         @if ($pay->status !== 'lunas' && $order?->status === 'menunggu_pembayaran')
                             @if (! $pay->needsProof() || $pay->proof_image)
                                 <form method="POST" action="{{ route('kasir.payments.approve', $pay) }}" class="d-inline"

@@ -6,7 +6,7 @@
     $tabs = ['' => 'Semua', 'aktif' => 'Aktif', 'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan'];
 @endphp
 
-<h3 class="mb-3">Pesanan Saya</h3>
+<h1 class="h3 mb-3">Pesanan Saya</h1>
 
 <ul class="nav nav-pills mb-3">
     @foreach ($tabs as $value => $label)

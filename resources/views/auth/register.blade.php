@@ -2,11 +2,15 @@
 @section('title', 'Daftar')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h4 class="mb-3">Daftar Akun Pelanggan</h4>
+<div class="gerbang">
+    <div class="gerbang-foto">
+        <p>Sekali daftar, tinggal pesan.</p>
+        <img src="{{ asset('images/hero-matcha-latte.png') }}" alt="">
+    </div>
+    <div class="gerbang-form">
+        <div>
+            <div>
+                <h1>Daftar akun pelanggan</h1>
 
                 <form method="POST" action="{{ route('register') }}">
                     @csrf
@@ -39,7 +43,7 @@
                         <input type="password" id="password_confirmation" name="password_confirmation"
                                class="form-control" required>
                     </div>
-                    <button class="btn btn-dev w-100">Daftar</button>
+                    <button class="btn btn-dev btn-lg w-100">Daftar</button>
                 </form>
 
                 <p class="text-center small mt-3 mb-0">

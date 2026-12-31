@@ -18,6 +18,9 @@ use Illuminate\Support\Collection;
  */
 class Cart
 {
+    // Batas jumlah untuk satu baris keranjang
+    public const MAKS_PER_ITEM = 20;
+
     private const SESSION_KEY = 'cart';
 
     public function raw(): array
@@ -50,6 +53,12 @@ class Cart
         return (int) collect($this->raw())
             ->filter(fn ($line, $key) => (int) $line['product_id'] === $productId && $key !== $exceptKey)
             ->sum('qty');
+    }
+
+    // Jumlah yang sudah ada untuk produk + add-on yang persis sama
+    public function qtyOfLine(int $productId, array $addonIds): int
+    {
+        return (int) ($this->raw()[self::makeKey($productId, $addonIds)]['qty'] ?? 0);
     }
 
     public function add(int $productId, int $qty, array $addonIds): void

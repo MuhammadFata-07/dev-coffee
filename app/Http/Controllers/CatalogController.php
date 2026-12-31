@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 
 class CatalogController extends Controller
 {
+    // Menu di etalase beranda, urut dari kiri
+    private const ETALASE = ['Caramel Latte', 'Matcha Latte', 'Americano', 'Vanilla Latte', 'Chocolate Latte'];
+
     // Halaman beranda = katalog menu (hanya produk aktif)
     public function index(Request $request)
     {
@@ -27,7 +30,11 @@ class CatalogController extends Controller
         $products   = $query->paginate(12)->withQueryString();
         $categories = Category::orderBy('name')->get();
 
-        return view('home', compact('products', 'categories'));
+        // Hanya menu yang punya foto dan masih bisa dipesan
+        $menu    = Product::whereIn('name', self::ETALASE)->where('is_active', true)->where('stock', '>', 0)->whereNotNull('image')->get();
+        $etalase = collect(self::ETALASE)->map(fn ($nama) => $menu->firstWhere('name', $nama))->filter()->values();
+
+        return view('home', compact('products', 'categories', 'etalase'));
     }
 
     // Detail produk

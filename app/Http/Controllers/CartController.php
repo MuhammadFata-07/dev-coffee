@@ -51,6 +51,13 @@ class CartController extends Controller
                 . ($sudahDiKeranjang ? ' (di keranjangmu sudah ada ' . $sudahDiKeranjang . ')' : '') . '.');
         }
 
+        $sebaris = $this->cart->qtyOfLine($product->id, $data['addons'] ?? []);
+
+        if ($sebaris + $data['qty'] > Cart::MAKS_PER_ITEM) {
+            return back()->withInput()->with('error', 'Maksimal ' . Cart::MAKS_PER_ITEM . ' per item. Di keranjangmu sudah ada '
+                . $sebaris . ' ' . $product->name . '.');
+        }
+
         $this->cart->add($product->id, $data['qty'], $data['addons'] ?? []);
 
         return redirect()->route('cart.index')
