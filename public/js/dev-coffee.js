@@ -144,17 +144,10 @@
         p.addEventListener('pointerenter', e => e.pointerType === 'mouse' && buka(p));
         p.addEventListener('focus', () => p.matches(':focus-visible') && buka(p));
         p.addEventListener('click', e => {
-            // Layar sentuh lebar: ketukan pertama membuka panel, ketukan kedua masuk ke detail
-            if (matchMedia('(min-width: 992px)').matches && ! p.classList.contains('aktif')) { e.preventDefault(); buka(p); }
+            // Layar sentuh: ketukan pertama membuka panel, ketukan kedua masuk ke detail
+            if (! p.classList.contains('aktif')) { e.preventDefault(); buka(p); }
         });
     });
-    if (panel.length) {
-        // HP tidak punya kursor: gelas bergerak saat panelnya digeser masuk layar
-        const terlihat = new IntersectionObserver(
-            daftar => daftar.forEach(d => d.target.classList.toggle('tampak', d.intersectionRatio >= .6)), { threshold: .6 });
-        panel.forEach(p => terlihat.observe(p));
-        panel[0].parentElement.classList.add('hidup');
-    }
 
     // Panel atau kartu yang diklik ditandai supaya gelasnya berpindah halus ke halaman detail
     let ditandai = [];

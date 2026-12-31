@@ -3,6 +3,38 @@
 
 @include('catalog._transisi')
 
+@push('head')
+{{-- Saat kembali dari detail, gelas pulang ke kartu menunya. Harus di head: pagereveal terjadi sebelum halaman digambar --}}
+<link rel="expect" href="#akhir-menu" blocking="render">
+<script>
+    addEventListener('pagereveal', e => {
+        const asal = window.navigation?.activation?.from?.url;
+        if (! e.viewTransition || ! asal) return;
+        const alamat = new URL(asal).pathname;
+        if (! alamat.startsWith('/menu/')) return;
+
+        // Posisi #menu harus sudah benar sebelum memilih kartu yang terlihat
+        if (location.hash && ! scrollY) document.querySelector(location.hash)?.scrollIntoView({ behavior: 'instant' });
+
+        const semua = [...document.querySelectorAll('.menu, .panel.aktif')];
+        const nama = el => [el.querySelector('.rasa') ?? el, el.querySelector('img'), el.querySelector('.panel-kata')].filter(Boolean);
+        const pernahDiklik = el => nama(el).some(x => x.style.viewTransitionName);
+        const terlihat = el => { const k = (el.querySelector('img') ?? el).getBoundingClientRect(); return k.top > 40 && k.bottom < innerHeight + 40; };
+        const tujuan = semua
+            .filter(el => new URL((el.closest('a') ?? el.querySelector('a')).href).pathname === alamat && terlihat(el))
+            .sort((a, b) => pernahDiklik(b) - pernahDiklik(a) || b.matches('.menu') - a.matches('.menu'))[0];
+
+        semua.forEach(el => nama(el).forEach(x => { x.style.viewTransitionName = ''; }));
+        if (tujuan) nama(tujuan).forEach((x, i) => { x.style.viewTransitionName = ['latar', 'cup', 'kata'][i]; });
+        document.documentElement.classList.add('pulang');
+        e.viewTransition.finished.finally(() => {
+            document.documentElement.classList.remove('pulang');
+            if (tujuan) nama(tujuan).forEach(x => { x.style.viewTransitionName = ''; });
+        });
+    });
+</script>
+@endpush
+
 {{-- Bagian pembuka hanya di halaman pertama, bukan saat mencari atau menyaring --}}
 @if (! request('q') && ! request('kategori') && $products->onFirstPage())
 @section('pembuka')
@@ -18,7 +50,7 @@
         <div class="etalase">
             @foreach ($etalase as $p)
                 <a href="{{ route('catalog.show', $p) }}" @class(['panel', 'aktif' => $loop->first])
-                   style="--latar: {{ $p->warna[0] }}; --teks: {{ $p->warna[1] }}">
+                   style="--latar: {{ $p->warna[0] }}; --teks: {{ $p->warna[1] }}; --jumlah-huruf: {{ mb_strlen(Str::before($p->name, ' ')) }}">
                     <span class="panel-kata" aria-hidden="true">{{ Str::before($p->name, ' ') }}</span>
                     <span class="panel-cup"><img src="{{ $p->image_url }}" alt="" width="500" height="500"></span>
                     <span class="panel-info">
@@ -101,5 +133,5 @@
     </div>
 @endif
 
-<div class="mt-5">{{ $products->fragment('menu')->links() }}</div>
+<div id="akhir-menu" class="mt-5">{{ $products->fragment('menu')->links() }}</div>
 @endsection
