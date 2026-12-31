@@ -1,11 +1,27 @@
 @extends('layouts.app')
 @section('title', $product->name)
 
+@include('catalog._transisi')
+
+@php
+    [$latar, $teks] = $product->warna;
+    // Nama besar di belakang gelas: kata pertama, atau dua kata kalau terlalu pendek ("Sea Salt", "Cafe Latte")
+    $kata = implode(' ', array_slice(explode(' ', $product->name), 0, mb_strlen(Str::before($product->name, ' ')) < 5 ? 2 : 1));
+@endphp
+
 @section('content')
 <a href="{{ route('home') }}#menu" class="kembali">&larr; Kembali ke menu</a>
 
 <div class="detail">
-    @include('partials.foto', ['produk' => $product, 'malas' => false])
+    {{-- Foto bawaan (seed-) berlatar transparan. Foto unggahan admin biasanya tidak, jadi memakai bingkai biasa --}}
+    @if (str_starts_with((string) $product->image, 'products/seed-'))
+        <div class="panggung" style="--latar: {{ $latar }}; --teks: {{ $teks }}; --jumlah-huruf: {{ mb_strlen($kata) }}">
+            <span class="panggung-kata" aria-hidden="true">{{ $kata }}</span>
+            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="panggung-cup" width="500" height="500">
+        </div>
+    @else
+        @include('partials.foto', ['produk' => $product, 'malas' => false])
+    @endif
 
     <div>
         <div>
